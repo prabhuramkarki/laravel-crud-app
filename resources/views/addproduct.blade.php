@@ -27,7 +27,7 @@
     @endif
 
     <!-- Product Add Form -->
-    <form action="" method="POST" enctype="multipart/form-data" class="space-y-6">
+    <form action="/addproduct" method="POST" enctype="multipart/form-data" class="space-y-6">
         @csrf
 
         <!-- Product Name -->
