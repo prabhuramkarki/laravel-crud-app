@@ -7,26 +7,28 @@ use App\Models\Product;
 
 class ProductController extends Controller
 {
-    function addproduct(Request $req){
+    // Method for form submission (Blade form)
+    public function addproduct(Request $req)
+    {
         $product = new Product;
         $product->name = $req->name;
         $product->price = (string) $req->price;
-        // Ensure non-nullable DB column gets a value
         $product->description = $req->description ?? '';
-        // Optional fields
         if ($req->filled('stock')) {
             $product->stock = (string) $req->stock;
         }
-        $product->category = $req->category ?? $req->category_id ?? null;
+        $product->category = $req->category ?? $req->category ?? null;
+
         if ($req->hasFile('image')) {
             $path = $req->file('image')->store('products', 'public');
             $product->image = $path;
         }
+
         $product->save();
-        return redirect('/products');
+        return redirect('/products'); // after adding, go to list page
     }
 
-    // API endpoint: accepts JSON or multipart/form-data and returns JSON
+    // Method for API request (Postman, JSON)
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -46,15 +48,36 @@ class ProductController extends Controller
             $product->stock = (string) $validated['stock'];
         }
         $product->category = $validated['category'] ?? null;
+
         if ($request->hasFile('image')) {
             $path = $request->file('image')->store('products', 'public');
             $product->image = $path;
         }
+
         $product->save();
 
         return response()->json([
             'message' => 'Product created successfully',
             'data' => $product,
         ], 201);
+    }
+
+    // Method for showing all products (Blade view)
+    public function listproduct()
+    {
+        $products = Product::latest()->get();
+        return view('products', compact('products'));
+    }
+
+    // Method for API - Get all products (JSON)
+    public function index()
+    {
+        $products = Product::latest()->get();
+
+        return response()->json([
+            'message' => 'Products retrieved successfully',
+            'data' => $products,
+            'count' => $products->count(),
+        ], 200);
     }
 }
